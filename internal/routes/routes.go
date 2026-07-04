@@ -77,6 +77,7 @@ func registerProductRoutes(api chi.Router, deps Dependencies) {
 			pr.Use(appmiddleware.Auth(deps.JWTSecret))
 
 			pr.Get("/", h.GetProducts)
+			pr.Get("/{id}", h.GetProductById)
 		})
 	})
 }

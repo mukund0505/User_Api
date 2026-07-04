@@ -3,6 +3,8 @@ package product
 import (
 	"context"
 	"time"
+
+	"github.com/google/uuid"
 )
 
 type Service struct {
@@ -41,4 +43,12 @@ func (s *Service) GetProducts(ctx context.Context, page int64, pageSize int64) (
 	}
 	skip := (page - 1) * pageSize
 	return s.repo.FindAll(ctx, pageSize, skip)
+}
+
+func (s *Service) GetProductById(ctx context.Context, id string) (*Product, error) {
+	uid, err := uuid.Parse(id)
+	if err != nil {
+		return nil, ErrInvalidProductID
+	}
+	return s.repo.FindByProductID(ctx, uid)
 }

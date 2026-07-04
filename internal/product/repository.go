@@ -18,7 +18,7 @@ func NewRepository(pool *pgxpool.Pool) *Repository {
 	return &Repository{pool: pool}
 }
 
-func scanUser(row pgx.Row) (*Product, error) {
+func scanProduct(row pgx.Row) (*Product, error) {
 	var p Product
 	err := row.Scan(
 		&p.ID,
@@ -76,4 +76,13 @@ func (r *Repository) FindAll(ctx context.Context, limit int64, skip int64) ([]Pr
 		products = append(products, p)
 	}
 	return products, rows.Err()
+}
+
+func (r *Repository) FindByProductID(ctx context.Context, id uuid.UUID) (*Product, error) {
+	row := r.pool.QueryRow(ctx, `
+		SELECT id, name, description, brand, category, price, stock, is_active, created_at, updated_at
+		FROM products
+		WHERE id = $1
+	`, id)
+	return scanProduct(row)
 }

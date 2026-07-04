@@ -7,6 +7,8 @@ import (
 	"strconv"
 	"user-api/internal/response"
 	"user-api/internal/validator"
+
+	"github.com/go-chi/chi/v5"
 )
 
 type Handler struct {
@@ -54,6 +56,19 @@ func (h *Handler) GetProducts(w http.ResponseWriter, r *http.Request) {
 	}
 
 	response.JSON(w, http.StatusOK, out)
+}
+
+func (h *Handler) GetProductById(w http.ResponseWriter, r *http.Request) {
+	id := chi.URLParam(r, "id")
+
+	p, err := h.service.GetProductById(r.Context(), id)
+	if err != nil {
+
+		h.handleError(w, err)
+		return
+	}
+
+	response.JSON(w, http.StatusOK, ToProductResponse(p))
 }
 
 func (h *Handler) handleError(w http.ResponseWriter, err error) {
